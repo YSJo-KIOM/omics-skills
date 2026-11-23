@@ -6,6 +6,7 @@ ysjo 의 오믹스 분석 모듈을 Claude Code 스킬로 묶은 개인 저장�
 | 스킬 | 호출 | 하는 일 |
 |---|---|---|
 | [interactive-report](plugins/omics-skills/skills/interactive-report/SKILL.md) | `/omics-skills:interactive-report` 또는 "인터랙티브 보고서 만들어줘" | 분석 결과·문헌을 탭·필터 표·선택 바구니(TSV)·검토(Markdown)·연동 그래프·**파라미터 위젯**(슬라이더 → 재계산·재시각화)이 있는 단일 HTML 로 |
+| [bulk-rnaseq-project](plugins/omics-skills/skills/bulk-rnaseq-project/SKILL.md) | `/bulk-rnaseq-project` 또는 "RNA-seq 분석 시작" | Bulk RNA-seq 프로젝트의 시작과 끝만: reference 파이프라인(`/ys_data1/Omics_pipelines/Bulk_RNAseq_reference`)을 프로젝트 폴더에 fork 하고, 끝나면 개선 후보와 fork 의 코드 차이를 reference 로 되돌린다. 분석 방법은 담지 않는다 (fork 의 README 가 설명서). **이 PC 전용** (cloud 세션에서는 reference 가 없다). 이 PC 에는 `~/.claude/skills/bulk-rnaseq-project` 링크로 설치돼 있다 |
 
 ## 설치
 

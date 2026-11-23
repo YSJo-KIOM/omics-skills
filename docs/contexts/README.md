@@ -7,3 +7,5 @@
 |---|---|
 | 2026-10-12 | [pipeline-inventory](2026-10-12-pipeline-inventory.md) — PC 내 파이프라인 인벤토리 작성 |
 | 2026-10-12 | [interactive-report-skill](2026-10-12-interactive-report-skill.md) — 첫 스킬 제작·배포 |
+| 2026-11-17 | [bulk-rnaseq-project-skill](2026-11-17-bulk-rnaseq-project-skill.md) — Bulk RNA-seq reference 의 fork·feedback 입구 스킬 |
+| 2026-11-19 | [move-to-server](2026-11-19-move-to-server.md) — 새 서버로 옮길 묶음과 링크 설치 |
