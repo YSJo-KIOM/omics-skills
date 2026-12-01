@@ -103,6 +103,33 @@ for ex in ("analysis", "literature", "explainer"):
 d = data_of(br.build({"meta": {"title": "t"}, "tabs": [{"title": "요약", "blocks": ["글만"]}]}))
 assert not any(b["type"] == "chart" for t in d["tabs"] for b in t["blocks"])
 
+# summary rule (decisions/0011): both result examples end their summary with a folded, downloadable PNG of the method diagram
+for ex in ("analysis", "literature"):
+    blocks = br.load_spec(SKILL / "examples" / ex / "spec.json")["tabs"][0]["blocks"]
+    assert not any(isinstance(b, str) and ("## 핵심 결과" in b or "## 결론" in b) for b in blocks), ex
+    assert blocks[-1]["type"] == "details" and blocks[-1]["blocks"][0].get("download") and blocks[-1]["blocks"][0]["src"].endswith(".png"), ex
+
+# figure download: flag and file name reach the page
+with tempfile.TemporaryDirectory() as tmp:
+    (pathlib.Path(tmp) / "m.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 4"/>', encoding="utf-8")
+    fig = data_of(br.build({"meta": {"title": "t"}, "tabs": [{"title": "요약", "blocks": [{"type": "figure", "src": "m.svg", "download": True}]}]},
+                           pathlib.Path(tmp)))["tabs"][0]["blocks"][0]
+    assert fig["download"] and fig["images"][0]["name"] == "m.svg" and fig["images"][0]["src"].startswith("data:image/svg+xml")
+
+# svg_to_png: size from width/height or viewBox; cropping the bottom rows keeps a valid PNG
+import importlib.util, struct, zlib  # noqa: E401,E402
+_s = importlib.util.spec_from_file_location("svg_to_png", SKILL / "scripts/svg_to_png.py")
+s2p = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(s2p)
+assert s2p.size('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"/>') == (120, 40)
+assert s2p.size('<svg xmlns="http://www.w3.org/2000/svg" width="300px" height="90" viewBox="0 0 120 40"/>') == (300, 90)
+assert s2p.size('<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 50 20"/>') == (50, 20)
+_chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+_rows = [bytes([0]) + bytes([r * 10 + c for c in range(6)]) for r in range(5)]  # 2 x 5 RGB, filter 0
+_png = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 5, 8, 2, 0, 0, 0)) + _chunk(b"IDAT", zlib.compress(b"".join(_rows))) + _chunk(b"IEND", b"")
+_cut = s2p.crop_rows(_png, 3)
+assert struct.unpack(">II", _cut[16:24]) == (2, 3) and zlib.decompress(_cut[41:41 + struct.unpack(">I", _cut[33:37])[0]]) == b"".join(_rows[:3])
+
 # CLI round trip
 with tempfile.TemporaryDirectory() as tmp:
     out = pathlib.Path(tmp) / "r.html"

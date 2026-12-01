@@ -31,6 +31,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
    - R: `write.table(df, "deg.tsv", sep = "\t", quote = FALSE, row.names = FALSE)`
    - Python: `df.to_csv("deg.tsv", sep="\t", index=False)`
    - 그림: PNG 150–200 dpi 또는 SVG. 그림 하나 3 MB 이하.
+   - 요약 탭의 **방법 도식**은 SVG 로 그리고 (색은 흰 바탕에 직접 지정 — 그대로 PNG 가 된다), 다운로드용 PNG 사본을 만든다:
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/svg_to_png.py" report/method.svg` (google-chrome 필요, 기본 2배 크기).
 4. **spec.json 을 보고서 폴더에 작성**한다 (데이터와 같은 폴더 — 경로는 spec 기준 상대경로). 스키마: [references/spec.md](references/spec.md). 시작점은 [examples/](examples/) 를 복사.
    R 에서는 `jsonlite::write_json(spec, "spec.json", auto_unbox = TRUE, pretty = TRUE)` 로 써도 된다.
 5. **빌드하고 경고를 모두 해결**한다 (로컬 `--both`, cloud `--artifact`). 오류 메시지는 어떤 탭·블록·열이 문제인지 알려 준다.
@@ -44,8 +46,17 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 
 ## 탭 설계 규칙
 
-- **첫 탭 = 요약** (`"role": "summary"`). 순서: 핵심 수치 카드 3–6개 → `## 핵심 결과` 3–5줄 (결론 먼저, 숫자 포함) →
-  `## 판단이 필요한 것` → 필요하면 "이 보고서 쓰는 법" tip. 큰 표는 넣지 않는다.
+- **첫 탭 = 요약** (`"role": "summary"`). 아래 다섯 부분을 이 순서로 둔다. 상위 결과를 글로 늘어놓는 `## 핵심 결과` 목록은
+  쓰지 않는다 — 그 내용은 각 탭에 있다. 큰 표도 넣지 않는다.
+  1. **핵심 수치 카드** 3–6개. 등급·tier·컷오프처럼 라벨만으로 뜻을 알 수 없는 값은 `note` 에 그 뜻을 괄호로 적는다
+     (예: label `A 등급 유전자`, note `(근거 줄 ≥ 3 · 사람 원저 ≥ 3)`).
+  2. **방법 도식**: 데이터·문헌이 어떤 단계를 거쳐 결과가 됐는지 한 장의 벡터 그림(SVG `figure`)으로, 단계마다 나온 건수를 함께.
+     검색어·파라미터처럼 긴 세부는 도식 바로 아래 접힌 `details` 에 둔다.
+  3. **핵심 결과 시각화**: 결론을 보여 주는 그래프 1–2개 (상위 후보 막대, volcano 등). 결론은 그래프 제목이나 `intro` 한 줄로.
+  4. `## 판단이 필요한 것`: 사용자가 정해야 하거나 해석에 조심할 것 (유의사항).
+  5. **이 보고서 쓰는 법**: 탭 안내 한 줄씩 + 표·바구니·내보내기 조작 (tip `callout`).
+  맨 아래에 방법 도식의 PNG 사본을 접힌 `details` 안 `figure` 로 `"download": true` 를 켜서 둔다 (다운로드용).
+  Chrome 이 없어 PNG 를 못 만들면 SVG 를 그 자리에 둔다. 방법 원리 설명(explainer)처럼 결과가 없는 보고서는 1·3 을 건너뛴다.
 - **중간 탭 = 질문 하나에 탭 하나** (차등발현 / 기능 분석 / 네트워크 / 문헌 근거 …). 탭 안 순서는
   한두 문장 설명 → 그래프 → 표 → 해석·주의. 블록이 8개를 넘으면 `details` 로 접거나 탭을 나눈다.
 - **다음 단계 탭** (권장): `review` 블록으로 사용자가 고를 방향을 항목화한다.
@@ -63,7 +74,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 | `table` | 필터 표 | `table`(id) 또는 인라인 `source`/`rows` |
 | `chart` | 표와 연동된 그래프 | `table`, `kind` scatter/bar/histogram/box, `x`,`y`,`color` |
 | `widget` | 슬라이더·선택·토글로 조건을 바꾸면 다시 계산해 그리는 위젯 | `id`, `controls`, `script_file`, `table` |
-| `figure` | 그림 파일 내장 (클릭 확대) | `src` 또는 `images[]` |
+| `figure` | 그림 파일 내장 (클릭 확대). `"download": true` 면 그림마다 저장 버튼 | `src` 또는 `images[]`, `download` |
 | `review` | 방향 검토 → Markdown | `id`, `items[{id,title,fields}]` |
 | `kv` · `glossary` · `code` · `html` | 키-값 표 · 용어 · 코드 · 원시 HTML | |
 | `details` | 접어 두는 부록 | `summary`, `blocks` |
@@ -183,5 +194,5 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 - Artifact 판은 15 MB 이하 (빌더가 보장). 로컬 전체판에는 크기 제한이 없지만, 쓰지 않는 열은 빼서 브라우저가 가볍게 열리게 한다.
 - 외부 이미지 URL 은 Artifact 에서 차단된다 — 파일로 받아 `src` 에 경로로 넣는다.
 - spec.json·데이터를 보고서 옆에 두고, 재생성 명령을 `environment.reproduce` 에 적는다.
-- 숫자 결론(카드·핵심 결과)은 표 데이터에서 계산해 넣는다. 손으로 옮겨 적지 않는다.
+- 숫자(카드·방법 도식의 건수)는 표 데이터에서 계산해 넣는다. 손으로 옮겨 적지 않는다.
 - 필터·바구니·검토 선택은 보는 사람의 브라우저에만 남는다 (공유 상태가 아님). 공동 기록이 필요하면 별도 설계가 필요하다.

@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "assets" / "report.html"
 PLOTLY = '<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.3/plotly.min.js"></script>'
@@ -407,6 +407,11 @@ def block(b, ctx, where):
         else:
             raise SpecError(f"{where}: figure 에는 src 또는 images 가 필요합니다")
         out = {**common, "type": "figure", "images": [{**im, "src": embed_image(im["src"], ctx.base)} for im in imgs]}
+        if b.get("download"):  # a save button under each image; the file keeps its own name
+            out["download"] = True
+            for im, o in zip(imgs, out["images"]):
+                src = im["src"]
+                o["name"] = im.get("name") or ("figure" if src.startswith("data:") else pathlib.PurePosixPath(re.sub(r"[?#].*", "", src)).name)
         if b.get("images") and b.get("caption"):
             out["caption"] = b["caption"]
         if b.get("min_width"):

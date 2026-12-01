@@ -9,3 +9,4 @@
 | 2026-10-12 | [interactive-report-skill](2026-10-12-interactive-report-skill.md) — 첫 스킬 제작·배포 |
 | 2026-11-17 | [bulk-rnaseq-project-skill](2026-11-17-bulk-rnaseq-project-skill.md) — Bulk RNA-seq reference 의 fork·feedback 입구 스킬 |
 | 2026-11-19 | [move-to-server](2026-11-19-move-to-server.md) — 새 서버로 옮길 묶음과 링크 설치 |
+| 2026-12-01 | [summary-tab-five-parts](2026-12-01-summary-tab-five-parts.md) — 요약 탭 다섯 부분 구성, 그림 저장 버튼, svg_to_png (v0.4.0) |

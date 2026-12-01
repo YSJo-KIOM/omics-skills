@@ -28,6 +28,11 @@ if (which === "analysis") {
     $$('#ir-nav button').find(b=>b.textContent==='분석 환경·기타').click();await w(200);r.kv=$('#sec-env table.kv').getBoundingClientRect().width;
     $$('#ir-nav button').find(b=>b.textContent==='차등발현').click();await w(300);return r;`);
   ok("text uses full width (prose, callout, kv) like tables", w0.li >= 0.9 * w0.blk && w0.callout >= 0.85 * w0.W && w0.kv >= 0.98 * w0.W, JSON.stringify(w0));
+  await send("Page.setDownloadBehavior", {behavior: "deny"});  // the save click below must not write into ~/Downloads
+  const fs = await ev(H + `$$('#ir-nav button').find(b=>b.textContent==='요약').click();await w(200);const d=[...$$('#sec-summary details')].pop();d.open=true;await w(200);
+    const b=d.querySelector('.figsave'),t=b?b.textContent:'';if(b)b.click();await w(100);
+    $$('#ir-nav button').find(b=>b.textContent==='차등발현').click();await w(300);return {t,after:b?b.textContent:'',img:!!d.querySelector('figure img')};`);
+  ok("summary ends with a folded PNG copy of the method diagram and a working save button", fs.img && fs.t === "PNG 저장" && fs.after === "저장됨", JSON.stringify(fs));
   let r = await ev(H + `const sec=$('#sec-deg'),pad=sec.querySelectorAll('.cf')[2];pad.value='<0.01';fire(pad,'input');await w(400);
     const c1=cnt(pad);const dir=sec.querySelector('.cs');dir.value='up';fire(dir,'change');await w(400);
     const pills=[...sec.querySelectorAll('tbody tr td:nth-child(6) .pill')].map(p=>p.textContent);

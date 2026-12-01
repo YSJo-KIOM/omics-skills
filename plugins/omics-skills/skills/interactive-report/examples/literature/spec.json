@@ -38,8 +38,12 @@
  },
  "tabs": [
   {"id": "summary", "title": "요약", "role": "summary", "blocks": [
-   {"type": "cards", "items": [{"value": 5, "label": "정리한 논문"}, {"value": 3, "label": "차등발현 도구"}, {"value": 2, "label": "기능 분석 방법"}, {"value": "2005–2015", "label": "발표 연도"}]},
-   "## 결론\n\n- 반복이 있는 count 데이터는 **DESeq2** 또는 **edgeR** 가 표준이다 (PMID 25516281, PMID 19910308).\n- 표본이 많거나 어레이와 함께 다루면 **limma-voom** 이 편하다 (doi:10.1093/nar/gkv007).\n- 기능 분석은 DEG 목록이면 ORA(**clusterProfiler**), 전체 순위면 **GSEA** 를 쓴다.\n\n## 이 보고서의 용도\n\n문헌 보고형 예시다. **근거 표** 탭에서 키워드·분류로 거르고, 관심 논문을 바구니에 담은 뒤 **도구 선택** 탭에서 결정을 Markdown 으로 뽑는다."
+   {"type": "cards", "items": [{"value": 5, "label": "정리한 논문", "note": "(도구를 처음 발표한 원저)"}, {"value": 3, "label": "차등발현 도구", "note": "(DESeq2 · edgeR · limma)"}, {"value": 2, "label": "기능 분석 방법", "note": "(GSEA · clusterProfiler)"}, {"value": "2005–2015", "label": "발표 연도", "note": "(가장 이른 원저 – 가장 늦은 원저)"}]},
+   {"type": "figure", "src": "method.svg", "title": "정리 방법", "min_width": 500, "caption": "검색 → 선별 → 근거 정리 → 도구 선택 (PNG 는 이 탭 맨 아래)."},
+   {"type": "chart", "title": "핵심 결과 — 분류별 논문 수", "table": "papers", "kind": "bar", "x": "category", "height": 260, "intro": "반복이 있는 count 데이터는 **DESeq2** 또는 **edgeR** 가 표준이고, 기능 분석은 DEG 목록이면 ORA(**clusterProfiler**), 전체 순위면 **GSEA** 를 쓴다 (근거는 **근거 표** 탭)."},
+   "## 판단이 필요한 것\n\n- 반복 수와 설계(배치·공변량)에 맞는 차등발현 도구\n- 기능 분석을 DEG 목록(ORA)으로 할지 전체 순위(GSEA)로 할지",
+   {"type": "callout", "tone": "tip", "title": "이 보고서 쓰는 법", "text": "- **근거 표** 탭에서 키워드·분류로 거르고, 관심 논문은 행을 눌러 선택 바구니에 담는다.\n- PMID·DOI 를 누르면 원문으로 간다.\n- **도구 선택** 탭에서 결정을 고르고 Markdown 으로 뽑는다."},
+   {"type": "details", "summary": "정리 방법 도식 PNG (다운로드용)", "blocks": [{"type": "figure", "src": "method.png", "download": true, "caption": "그림 아래 버튼으로 저장합니다."}]}
   ]},
   {"id": "evidence", "title": "근거 표", "blocks": [
    {"type": "table", "table": "papers", "intro": "PMID·DOI 를 누르면 원문으로 갑니다. 키워드 열은 값 하나로 거를 수 있습니다(여러 값이 든 칸도 포함 여부로 판정)."},

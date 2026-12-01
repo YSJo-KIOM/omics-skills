@@ -1,4 +1,4 @@
-# spec 스키마 (build_report.py v0.3)
+# spec 스키마 (build_report.py v0.4)
 
 spec 은 JSON(또는 YAML) 객체 하나다. 상대경로는 spec 파일 위치 기준.
 
@@ -75,7 +75,7 @@ spec 은 JSON(또는 YAML) 객체 하나다. 상대경로는 spec 파일 위치 
 |---|---|
 | `id` | URL `#id` 로 바로 열림. 영문·숫자·`-_.~` |
 | `title` | 탭 버튼 이름 (필수) |
-| `role` | `summary` (첫 탭에 권장) · `environment` (마지막 탭; 환경 블록이 여기에 붙음) |
+| `role` | `summary` (첫 탭에 권장 — 구성: 카드 → 방법 도식 → 핵심 결과 그래프 → 판단이 필요한 것 → 쓰는 법, SKILL.md 탭 설계 규칙) · `environment` (마지막 탭; 환경 블록이 여기에 붙음) |
 | `blocks` | 블록 목록 |
 
 빌더 경고: 첫 탭이 요약이 아님 · 빈 탭 · 블록 14개 초과 · 탭 10개 초과.
@@ -93,8 +93,9 @@ spec 은 JSON(또는 YAML) 객체 하나다. 상대경로는 spec 파일 위치 
 
 ### cards
 ```json
-{"type":"cards","items":[{"value":119,"label":"DEG","note":"padj<0.05","tone":"up"}]}
+{"type":"cards","items":[{"value":119,"label":"DEG","note":"(padj < 0.05 · |log2FC| ≥ 1)","tone":"up"}]}
 ```
+`note` 는 라벨 아래 작은 글씨. 등급·tier·컷오프의 뜻을 괄호로 적는 자리다.
 
 ### callout
 ```json
@@ -185,8 +186,10 @@ ctx.summary(`${n}개`);
 ```json
 {"type":"figure","src":"fig/volcano.png","caption":"...","alt":"..."}
 {"type":"figure","images":[{"src":"a.png","caption":"A"},{"src":"b.svg","caption":"B"}],"caption":"공통 설명","min_width":320}
+{"type":"details","summary":"방법 도식 PNG (다운로드용)","blocks":[{"type":"figure","src":"method.png","download":true}]}
 ```
-파일은 base64 로 내장된다. 클릭하면 확대.
+파일은 base64 로 내장된다. 클릭하면 확대. `"download": true` 면 그림마다 "PNG 저장"(확장자) 버튼이 붙고 원래 파일 이름으로 저장된다
+(이미지에 `name` 을 주면 그 이름. Artifact 에서는 `downloads` capability 가 필요). SVG → PNG 사본: `scripts/svg_to_png.py`.
 
 ### review
 ```json
