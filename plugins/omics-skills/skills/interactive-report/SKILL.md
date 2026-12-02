@@ -6,7 +6,8 @@ description: Build a single-file interactive HTML report from analysis results o
 # interactive-report
 
 분석 결과·문헌 근거를 **탭으로 나뉜 단일 HTML 보고서**로 만든다. 내용은 spec(JSON) 하나로 적고,
-`scripts/build_report.py` 가 데이터·그림을 묶어 파일 하나로 만든다. 외부 의존은 Plotly CDN(그래프가 있을 때만)뿐이다.
+`scripts/build_report.py` 가 데이터·그림을 묶어 파일 하나로 만든다. 외부 의존은 Plotly 4.3 CDN(그래프가 있을 때만)과
+Google Fonts 의 IBM Plex Sans KR(못 받으면 시스템 글꼴)뿐이다.
 
 ```bash
 # 로컬 세션: 원본 전체판 + Artifact 축소판을 함께
@@ -139,6 +140,11 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 - 상위 term 막대: `{"kind":"bar","x":"term","y":"padj","y_transform":"-log10","top":15}` — 표 정렬 순서대로 위 N개
 - 범주 개수: `{"kind":"bar","x":"source","color":"direction"}` · 분포: `histogram` · 군 비교: `box`
 - 그 밖의 그래프는 `{"type":"chart","data":[plotly traces],"layout":{...}}` (표 연동 없음).
+  - 색은 hex 대신 **테마 토큰** 문자열로 쓴다. 그러면 밝은·어두운 테마에서 각자 검증된 색으로 그려진다.
+    쓸 수 있는 토큰은 범주 `"--c1"`…`"--c8"`, 중립 계열 `"--g1"`·`"--g2"`, 순차 `"--seq0"`…`"--seq3"`, 방향 `"--up"`·`"--dn"`·`"--ns"`,
+    강조 `"--acc"`, 바탕 `"--card"` 다.
+  - 쌓인 막대는 `"marker":{"line":{"width":1.5,"color":"--card"}}` 로 구간 사이를 띄운다.
+  - 제목은 `{"text": …}` 로 쓴다. 문자열로 쓴 것도 런타임이 바꿔 준다(Plotly 4).
 그래프는 탭이 처음 보일 때 그린다. Plotly 를 못 불러오면 안내문이 뜨고 표는 그대로 동작한다.
 
 ## 파라미터 위젯 — 조건을 바꾸면 그림이 바뀐다
@@ -180,6 +186,21 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 - 빌더가 node 로 문법을 검사한다. 실행 중 오류는 위젯 안에 빨간 "위젯 오류" 로 뜨므로 6단계 확인을 꼭 한다.
 - 위젯 조건은 보는 사람 브라우저에 저장되고 "기본값" 으로 되돌린다.
 
+## 보기 기능 (모든 보고서에 자동)
+
+보고서는 두 용도로 쓰인다. 자리에서 결과를 확인하는 용도와, 회의에서 풀스크린으로 띄워 발표하는 용도다(런타임 v0.5, Omics_skills `docs/decisions/0012`).
+- **발표**(탭 막대 오른쪽):
+  - 전체 화면으로 바꾸고 글자·표·그래프·도식을 함께 키운다(rem 기준).
+  - ← → 로 탭을 넘긴다. 클릭커의 PageDown/PageUp 은 탭 끝이나 처음에서 다음·이전 탭으로 넘어간다. Esc 로 끝낸다.
+  - 바구니와 내보내기 버튼은 숨는다. 전체 화면이 막힌 곳에서는 창 안에서 같은 모드가 된다.
+- **밝기**(해/달 아이콘): 시스템을 따르는 상태와 그 반대, 두 상태를 오간다. 고른 상태는 브라우저에 저장된다.
+- **맨 위로**: 아래로 내려가면 왼쪽 아래에 반투명 버튼이 나타난다. 누르면 맨 위로 올라가고 초점이 제목으로 간다.
+- **그래프 PNG 저장**: 모든 Plotly 그래프의 도구 막대에 'PNG 로 저장'(2배 해상도)이 있다. Artifact 에서도 저장 확인 창을 거쳐 동작한다. Plotly 기본 다운로드는 Artifact 에서 막혀 뺐다.
+- **화면 규칙**:
+  - 글꼴은 IBM Plex Sans KR 한 가족이고, 글자 크기는 13/16/21/36 네 단계다. 13px 보다 작은 글자는 쓰지 않는다.
+  - 제목 띠는 연한 청색, 탭 막대는 더 밝은 청색, 본문은 흰색이다. 사용자가 고른 행은 형광 노랑으로 칠한다.
+  - 바꿀 때는 0012 를 고치고 기록한다.
+
 ## 용도별 시작점
 
 - **분석 결과**: [examples/analysis/spec.json](examples/analysis/spec.json) — 요약 · volcano+DEG 표 · 기준 탐색 위젯 · 상위 term 막대+enrichment 표 · 검정력 위젯+다음 단계 review.
@@ -195,4 +216,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build_report.py" report/spec.json --artifac
 - 외부 이미지 URL 은 Artifact 에서 차단된다 — 파일로 받아 `src` 에 경로로 넣는다.
 - spec.json·데이터를 보고서 옆에 두고, 재생성 명령을 `environment.reproduce` 에 적는다.
 - 숫자(카드·방법 도식의 건수)는 표 데이터에서 계산해 넣는다. 손으로 옮겨 적지 않는다.
+- spec 문구(제목·요약·md)는 문장으로 쓴다.
+  - 단어 사이를 띄운 em-dash(`A — B`)는 콜론이나 문장으로 바꾼다. 붙여 쓴 범위(`1–2`)는 괜찮다.
+  - 메타 정보를 ` · ` 로 이어 붙이지 않는다.
 - 필터·바구니·검토 선택은 보는 사람의 브라우저에만 남는다 (공유 상태가 아님). 공동 기록이 필요하면 별도 설계가 필요하다.

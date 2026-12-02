@@ -92,6 +92,10 @@ with tempfile.TemporaryDirectory() as tmp:
 # runtime must survive 100k+ row tables: no argument spreading over row arrays (call-stack overflow, found with 150k rows)
 rt = (SKILL / "assets/report.html").read_text()
 assert "apply(null" not in rt and not re.search(r"Math\.(min|max)\(\.\.\.", rt), "use loops for min/max over rows"
+# type floor and motion hygiene (decisions/0012): no px font size under 13px, transitions name their properties
+assert not [m for m in re.findall(r"font-size:\s*([\d.]+)px", rt) if float(m) < 13], "font sizes under 13px"
+assert not re.search(r"transition:\s*all\b", rt), "name transition properties"
+assert "plotly.js/4.3.0/plotly.min.js" in br.PLOTLY, "full Plotly 4.3.0 bundle"
 
 # both examples build; artifact mode has no document wrapper; plotly only when charts exist
 for ex in ("analysis", "literature", "explainer"):

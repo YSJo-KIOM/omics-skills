@@ -23,10 +23,12 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "assets" / "report.html"
-PLOTLY = '<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.3/plotly.min.js"></script>'
+# Plotly 4.3.0 full bundle: newest release at least two weeks old (Artifact rule). Partial bundles saved only ~1 MB of CDN
+# transfer and nothing in the HTML, so the full one stays and no report depends on which trace types a bundle carries.
+PLOTLY = '<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/4.3.0/plotly.min.js"></script>'
 NA = {"", "na", "nan", "null", "none", "n/a", "#n/a", "inf", "-inf", "+inf", "infinity", "-infinity"}
 ID_LIKE = re.compile(r"(^|[_.\s])(id|cid|pmid|pmcid|entrez|entrezid|gene_?id|accession|doi|uniprot)$", re.I)
 TONES = {"up", "down", "good", "warn", "acc", "mut"}

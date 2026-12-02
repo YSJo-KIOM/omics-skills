@@ -48,18 +48,19 @@ if (which === "analysis") {
   r = await ev(H + `const sec=$('#sec-deg');sec.querySelector('[data-a="reset"]').click();await w(300);const c0=cnt(sec.querySelector('.cf'));
     const s=sec.querySelectorAll('.rmin')[0];s.value=2;fire(s,'input');await w(400);const vals=[...sec.querySelectorAll('tbody tr td:nth-child(2)')].map(t=>parseFloat(t.textContent));
     return {c0,c1:cnt(s),min:Math.min(...vals)};`);
-  ok("reset restores 400 rows", /전체 400/.test(r.c0) && /필터 결과 400/.test(r.c0), r.c0);
+  ok("reset restores 400 rows", / \/ 400행/.test(r.c0) && /필터 결과 400/.test(r.c0), r.c0);
   ok("log2FC slider min=2 filters", r.min >= 2, `min shown=${r.min} ${r.c1}`);
-  r = await ev(H + `const sec=$('#sec-deg');sec.querySelector('[data-a="reset"]').click();await w(300);const th=sec.querySelectorAll('tr.hrow th')[1];th.click();await w(200);th.click();await w(300);
-    const v=[...sec.querySelectorAll('tbody tr td:nth-child(2)')].slice(0,5).map(t=>parseFloat(t.textContent));const e=sec.querySelectorAll('.cf')[1];e.value='abs>=3';fire(e,'input');await w(400);
-    const a=[...sec.querySelectorAll('tbody tr td:nth-child(2)')].map(t=>Math.abs(parseFloat(t.textContent)));return {v,amin:Math.min(...a),n:a.length};`);
-  ok("header click sorts descending", r.v.every((x, i, A) => i === 0 || A[i - 1] >= x), r.v.join(","));
+  r = await ev(H + `const sec=$('#sec-deg');sec.querySelector('[data-a="reset"]').click();await w(300);const th=sec.querySelectorAll('tr.hrow th')[1];th.querySelector('.sortb').click();await w(200);th.querySelector('.sortb').click();await w(300);
+    const v=[...sec.querySelectorAll('tbody tr td:nth-child(2)')].slice(0,5).map(t=>parseFloat(t.textContent));const as=th.getAttribute('aria-sort'),nas=sec.querySelectorAll('th[aria-sort]').length;
+    const e=sec.querySelectorAll('.cf')[1];e.value='abs>=3';fire(e,'input');await w(400);
+    const a=[...sec.querySelectorAll('tbody tr td:nth-child(2)')].map(t=>Math.abs(parseFloat(t.textContent)));return {v,as,nas,amin:Math.min(...a),n:a.length};`);
+  ok("header sort button sorts descending, aria-sort on that header only", r.v.every((x, i, A) => i === 0 || A[i - 1] >= x) && r.as === "descending" && r.nas === 1, `${r.v.join(",")} ${r.as} ${r.nas}`);
   ok("expression abs>=3 works", r.amin >= 3 && r.n > 0, `n=${r.n} min|x|=${r.amin}`);
   r = await ev(H + `$$('#ir-nav button').find(b=>b.textContent==='다음 단계').click();await w(300);const sec=$('#sec-next');
     sec.querySelector('input[type=radio][value=top10]').click();const ta=sec.querySelector('.rv-f textarea');ta.value='GAPDH 대신 ACTB';fire(ta,'input');
     sec.querySelector('input[type=checkbox][value=tf]').click();await w(400);sec.querySelector('[data-a="gen"]').click();await w(100);
     const md=sec.querySelector('.rv-out textarea').value;return {md,hash:location.hash,stored:Object.keys(localStorage).filter(k=>k.includes('review')).length};`);
-  ok("review markdown has choice + desc", r.md.includes("**선정 방식**: padj 상위 10개 — 효과가 가장 확실한 것부터"), r.md.split("\n").slice(0, 12).join(" | "));
+  ok("review markdown has choice + desc", r.md.includes("**선정 방식**: padj 상위 10개 (효과가 가장 확실한 것부터)"), r.md.split("\n").slice(0, 12).join(" | "));
   ok("review markdown has textarea quote", r.md.includes("  > GAPDH 대신 ACTB"));
   ok("review markdown has multi option", r.md.includes("전사인자 활성 (decoupleR)"));
   ok("review markdown includes basket table", /## 관심 항목 \(선택 바구니 \d+행\)/.test(r.md) && r.md.includes("| gene | log2FC |"));
@@ -94,6 +95,26 @@ if (which === "analysis") {
   ok("review markdown includes widget conditions", r.md.includes("## 탐색 조건") && r.md.includes("- **padj <**: ") && r.md.includes("- 결과: DEG") && r.md.includes("- **유의수준 α**: 0.01"), r.md.split("## 탐색 조건")[1]?.slice(0, 300).replace(/\n/g, " | "));
   r = await ev(H + `$('#ir-basket [data-a="clear"]').click();await w(100);$('#ir-basket [data-a="clear"]').click();await w(300);return $('#ir-bkn').textContent;`);
   ok("basket clear needs two clicks and empties", r === "0", r);
+  // v0.5 view features: Plotly 4.3 + PNG button, native lightbox dialog, theme toggle, presentation mode, back-to-top
+  r = await ev(H + `$$('#ir-nav button').find(b=>b.textContent==='차등발현').click();await w(700);const sec=$('#sec-deg');
+    const btns=[...sec.querySelectorAll('.modebar-btn')].map(b=>b.getAttribute('data-title')||'');
+    let made=null;const o=URL.createObjectURL;URL.createObjectURL=b=>{made={type:b.type,size:b.size};return o.call(URL,b);};
+    sec.querySelector('.modebar-btn[data-title="PNG 로 저장"]').click();await w(2500);URL.createObjectURL=o;
+    return {v:Plotly.version,save:btns.filter(t=>t==='PNG 로 저장').length,other:btns.filter(t=>/cloud|studio|share|download plot/i.test(t)).length,made};`);
+  ok("plotly 4.3.0: each chart has a PNG button that builds a PNG, no cloud or built-in download buttons", r.v === "4.3.0" && r.save >= 1 && r.other === 0 && r.made && r.made.type === "image/png" && r.made.size > 1000, JSON.stringify(r));
+  r = await ev(H + `$$('#ir-nav button').find(b=>b.textContent==='요약').click();await w(300);const lb=$('#ir-lb');$('#sec-summary figure img').click();await w(200);
+    const o=[lb.open,lb.matches(':modal')];lb.querySelector('.lb-x').click();await w(200);return {o,closed:!lb.open};`);
+  ok("figure opens in a native modal dialog and closes", r.o[0] && r.o[1] && r.closed, JSON.stringify(r));
+  r = await ev(H + `const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',get=()=>{try{return localStorage.getItem('ir:theme')}catch(e){return 'ERR'}};
+    $('#ir-theme').click();await w(200);const a=root.dataset.theme||'',s1=get();$('#ir-theme').click();await w(200);return {sys,a,s1,b:root.dataset.theme||'',s2:get()};`);
+  ok("theme toggle pins the opposite of the system, then clears the override", r.a && r.a !== r.sys && r.s1 === r.a && r.b === "" && r.s2 === null, JSON.stringify(r));
+  r = await ev(H + `const root=document.documentElement,k=key=>document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));$('#ir-present').click();await w(400);
+    const on=[root.dataset.mode||'',parseFloat(getComputedStyle(root).fontSize),getComputedStyle($('#ir-basket')).display];k('ArrowRight');await w(300);
+    const next=$('#ir-nav button[aria-current="page"]').textContent;k('Escape');await w(600);return {on,next,off:root.dataset.mode||''};`);
+  ok("presentation mode: larger type, basket hidden, → moves to the next tab, Esc leaves", r.on[0] === "present" && r.on[1] > 16 && r.on[2] === "none" && r.next !== "요약" && r.off === "", JSON.stringify(r));
+  r = await ev(H + `$$('#ir-nav button').find(b=>b.textContent==='차등발현').click();await w(400);window.scrollTo(0,0);await w(300);const b=$('#ir-top');const v0=getComputedStyle(b).visibility;
+    window.scrollTo(0,1200);await w(400);const v1=getComputedStyle(b).visibility;b.click();await w(1500);return {v0,v1,y:Math.round(scrollY),f:document.activeElement.id};`);
+  ok("back-to-top: hidden at the top, shown after scrolling, returns and focuses the title", r.v0 === "hidden" && r.v1 === "visible" && r.y === 0 && r.f === "ir-title", JSON.stringify(r));
 } else if (which === "trimmed") {
   // analysis example built with --artifact and tables.deg.artifact.top = 150
   const r = await ev(H + `const sec=$('#sec-deg');const note=(sec.querySelector('.trimnote')||{}).textContent||'';const c=sec.querySelector('.cnt').textContent;
@@ -101,7 +122,7 @@ if (which === "analysis") {
     $$('#ir-nav button').find(b=>b.textContent==='분석 환경·기타').click();await w(300);const env=$('#sec-env').innerText;
     return {note,c,wt:wt?wt.textContent:'',wtShown,env:env.includes('Artifact 판')&&env.includes('400행 → 150행')};`);
   ok("trimmed: table notice names original size", r.note.includes("원본 400행") && r.note.includes("150행"), r.note);
-  ok("trimmed: count shows original rows", r.c.includes("(원본 400행 중)"), r.c);
+  ok("trimmed: count shows original rows", r.c.includes("(원본 400행에서 줄임)"), r.c);
   ok("trimmed: widget warns it computes on the cut table", r.wtShown && r.wt.includes("400행 중 150행"), r.wt);
   ok("trimmed: environment tab lists the cut", r.env);
 } else if (which === "explainer") {

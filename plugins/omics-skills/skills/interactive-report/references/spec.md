@@ -119,7 +119,7 @@ tone: `note`(기본) `warn` `good` `tip`.
 |---|---|
 | `kind` | `scatter` (x,y 숫자) · `bar` (x 범주; y 를 주면 표 순서 상위 `top` 행의 값, 안 주면 x 범주별 행 수) · `histogram` (x 숫자) · `box` (y 숫자, x 범주 선택) |
 | `color` | cat 열이면 범주별 색 (up/down/ns 자동), num 열이면 색 척도 |
-| `colors` | `{범주: "#hex" 또는 "--up" 같은 토큰}` |
+| `colors` | `{범주: "#hex" 또는 "--up" 같은 토큰}` (토큰은 아래 원시 plotly 의 목록) |
 | `x_transform`, `y_transform` | `-log10` `log10` `log2` |
 | `log_x`, `log_y` | 축을 로그 눈금으로 |
 | `lines` | `{"x":[...],"y":[...]}` 점선 기준선 (변환 후 단위) |
@@ -128,8 +128,22 @@ tone: `note`(기본) `warn` `good` `tip`.
 | `bins` | histogram 구간 수 |
 | `x_label`, `y_label`, `title_in_plot`, `height`, `dragmode`, `layout` | 표시 조정 (`layout` 은 plotly layout 에 병합) |
 
-원시 plotly: `{"type":"chart","data":[...],"layout":{...}}` — 표와 연동되지 않는다.
-점·값 막대 클릭 = 바구니 토글, 올가미/상자 선택 = 바구니에 추가.
+원시 plotly: `{"type":"chart","data":[...],"layout":{...}}` 는 표와 연동되지 않는다.
+- 색 자리에 쓴 `"--이름"` 문자열은 그릴 때 현재 테마의 값으로 바뀐다. 테마를 바꾸면 다시 그린다.
+- 쓸 수 있는 토큰:
+
+  | 토큰 | 용도 |
+  |---|---|
+  | `--c1`…`--c8` | 범주. dataviz 검증 팔레트이며 밝은·어두운 테마의 단계가 따로 있다. 번호 순서대로 쓴다. |
+  | `--g1`, `--g2` | 중립 계열(기타·미분류) |
+  | `--seq0`…`--seq3` | 순차 척도. colorscale 에 `[[0,"--seq0"],[0.15,"--seq1"],[0.5,"--seq2"],[1,"--seq3"]]` 처럼 쓴다. |
+  | `--up`, `--dn`, `--ns` | 증가·감소·유의하지 않음 |
+  | `--acc` | 강조 |
+  | `--card` | 그래프 바탕. 쌓인 막대의 `marker.line.color` 에 쓴다. |
+- 제목은 Plotly 4 형식 `{"text": …}` 로 쓴다. 문자열 `title`(축, colorbar, 그래프)도 런타임이 바꿔 준다.
+
+점이나 값 막대를 클릭하면 바구니에 넣고 빼고, 올가미·상자로 선택하면 바구니에 더한다.
+모든 그래프의 도구 막대에는 'PNG 로 저장'(2배 해상도) 버튼이 있다. Artifact 에서는 `downloads` 확인 창을 거친다.
 
 ### widget
 조건(controls)을 바꾸면 `script` 를 다시 실행해 카드·그래프를 새로 그린다.
@@ -167,7 +181,7 @@ ctx 는 조건이 바뀔 때마다 새로 만들어진다 (requestAnimationFrame
 | `el` | 직접 DOM/SVG 를 그릴 빈 영역 |
 | `result(idxs)` | 표 행 index 배열 → "조건에 맞는 N행 담기" 버튼 |
 | `summary(text)` | 결과 한 줄 → "조건 복사" 와 review Markdown `## 탐색 조건` |
-| `color(name)` | 테마 토큰 값: `up` `dn` `ns` `acc` `mut` `ink` `line` `c1`–`c8` 등 |
+| `color(name)` | 테마 토큰 값: `up` `dn` `ns` `acc` `mut` `ink` `line` `card` `c1`–`c8` `g1` `g2` `seq0`–`seq3` 등 |
 | `fmt(x, {fmt,dp})` | 표와 같은 숫자 표기 |
 | `state` · `first` | 실행 사이에 유지되는 객체 (캐시) · 첫 실행이면 true |
 
@@ -208,7 +222,7 @@ ctx.summary(`${n}개`);
 - `id` 는 보고서 안에서 고유. 브라우저 저장 키에 쓰인다 (보고서를 다시 빌드해도 선택이 유지된다).
 - `fields` 를 생략하면 판정(진행/보류/제외) + 메모.
 - 선택지는 객체 `{v,l,d,r,rec,warn}` 또는 문자열.
-- 생성되는 Markdown: `# md_title` → 보고서·작성일 → 항목별 `## title` 과 `- **label**: 선택 — 설명 _(근거)_` → (선택 시) `## 관심 항목 (선택 바구니)` 표.
+- 생성되는 Markdown: `# md_title` → 보고서·작성일 → 항목별 `## title` 과 `- **label**: 선택 (설명) _(근거)_` → (선택 시) `## 관심 항목 (선택 바구니)` 표.
   바구니 표의 열은 `basket_cols[표id]` 또는 앞 8개 열.
 
 ### kv · glossary · details
@@ -244,4 +258,5 @@ details 안의 그래프는 펼칠 때 그린다.
 
 - 게시할 때 `capabilities: {"downloads": true}`. Artifact 저장 허용 확장자에 `.tsv` 가 없어서 TSV 는 `.txt` (탭 구분) 로 저장된다.
 - 축소된 표: 도구 막대 아래 안내, 행 수 옆 "(원본 N행 중)", 그 표를 쓰는 위젯에 경고, 환경 탭 "Artifact 판" 표.
-- Plotly 는 cdnjs 2.35.3 을 chart·widget 이 있을 때만 불러온다. 표는 10만 행 이상도 된다 (200행씩 그림, 그래프는 4,000점 넘으면 WebGL).
+- Plotly 는 cdnjs 4.3.0 전체 번들을 chart·widget 이 있을 때만 불러온다. 부분 번들은 쓰지 않는다(HTML 크기는 같고 CDN 전송만 약 1 MB 줄며, trace 종류에 대한 의존이 생긴다).
+- 표는 10만 행 이상도 된다(200행씩 그림). 그래프는 4,000점이 넘으면 WebGL 로 그린다.

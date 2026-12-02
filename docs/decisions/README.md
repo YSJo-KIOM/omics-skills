@@ -25,3 +25,4 @@
 | [0009](0009-root-distribution-zip.md) | 배포용 zip 을 저장소 루트에 커밋한다 | 2026-11-17 | 채택 |
 | [0010](0010-server-copy-and-link-install.md) | 서버에는 저장소 폴더째 옮기고 interactive-report 는 링크로 설치 | 2026-11-19 | 채택 |
 | [0011](0011-summary-tab-five-parts.md) | 요약 탭 다섯 부분 (카드 뜻 괄호 · 방법 도식 + PNG · 핵심 그래프 · 판단 · 쓰는 법), 그림 저장 버튼 | 2026-12-01 | 채택 |
+| [0012](0012-runtime-v05-two-uses-ux.md) | 런타임 v0.5: 확인·발표 두 용도 화면, 고딕 한 가족·청색 제목 띠, 발표 모드, Plotly 4.3.0 전체 번들, 그래프 PNG 저장 | 2026-12-02 | 채택 |
