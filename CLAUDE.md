@@ -14,4 +14,5 @@
 - 스크립트는 가능한 한 표준 라이브러리만. 외부 도구가 필요하면 SKILL.md 에 사전조건과 설치 명령을 적는다.
 - 변경 후 `python3 tests/test_build_report.py` 와 `claude plugin validate .` 를 돌린다. 런타임(assets/report.html)을 바꿨으면 `tests/browser_check.mjs` 도.
 - interactive-report 스킬 폴더를 고쳤으면 루트의 배포용 `interactive-report.zip` 을 다시 만들어 같은 커밋에 넣는다 (명령은 README, [[decisions/0009]]).
+- `scripts/build_report.py` 나 `assets/report.html` 을 고쳤으면 그 사본을 싣는 문헌조사 스킬 두 개도 같이 갱신한다: `/ys_data1/Skills/literature-survey` 와 `/ys_data1/Skills/literature-survey-chat` 에서 `tools/release.sh` 를 다시 돌린다 ([[decisions/0013]]).
 - 런타임은 10만 행 이상 표에서도 동작해야 한다: 행 배열에 spread·`apply` 금지 (call stack 초과). 큰 데이터 확인은 15만 행 합성 표로.
