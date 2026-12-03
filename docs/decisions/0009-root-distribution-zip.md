@@ -1,6 +1,6 @@
 # 0009. 배포용 zip 을 저장소 루트에 커밋한다
 - 날짜: 2026-11-17
-- 상태: 채택
+- 상태: 채택 · 위치는 [[decisions/0015]] 로 바뀜 (`dist/interactive-report.zip`)
 
 ## 결정
 - interactive-report 의 claude.ai 업로드용 zip 을 저장소 루트의 `interactive-report.zip` 으로 커밋한다 (전에는 `.gitignore` 된 `dist/` 에 그때그때 만들었다).

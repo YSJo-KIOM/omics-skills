@@ -27,4 +27,5 @@
 | [0011](0011-summary-tab-five-parts.md) | 요약 탭 다섯 부분 (카드 뜻 괄호 · 방법 도식 + PNG · 핵심 그래프 · 판단 · 쓰는 법), 그림 저장 버튼 | 2026-12-01 | 채택 |
 | [0012](0012-runtime-v05-two-uses-ux.md) | 런타임 v0.5: 확인·발표 두 용도 화면, 고딕 한 가족·청색 제목 띠, 발표 모드, Plotly 4.3.0 전체 번들, 그래프 PNG 저장 | 2026-12-02 | 채택 |
 | [0013](0013-builder-copies-in-literature-survey-skills.md) | 보고서 빌더의 사본을 싣는 스킬(문헌조사 두 개)이 있다: 빌더를 고치면 같이 갱신한다 | 2026-12-03 | 채택 |
-| [0014](0014-literature-survey-chat-zip.md) | literature-survey-chat 의 claude.ai 업로드용 zip 을 루트에 둔다 (플러그인에는 넣지 않음) | 2026-12-03 | 채택 |
+| [0014](0014-literature-survey-chat-zip.md) | literature-survey-chat 의 claude.ai 업로드용 zip 을 싣는다 (플러그인에는 넣지 않음) | 2026-12-03 | 채택 |
+| [0015](0015-dist-folder-for-zips.md) | 배포용 zip 은 모두 `dist/` 에 모은다 (0009 의 위치를 바꿈) | 2026-12-03 | 채택 |

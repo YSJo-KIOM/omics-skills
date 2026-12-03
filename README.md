@@ -12,7 +12,7 @@ claude.ai 업로드 전용 (Claude Code 플러그인에는 넣지 않았다):
 
 | 스킬 | 받는 곳 | 하는 일 |
 |---|---|---|
-| literature-survey-chat | [literature-survey-chat-for-claude.zip](literature-survey-chat-for-claude.zip) | claude.ai 채팅에서 PubMed 커넥터로 하는 문헌조사: 관계 조사 · 방법 리뷰, 연관성 순 상위 N 편(기본 40), 근거 문장의 독립 검증, 인터랙티브 보고서. claude.ai → 설정 → Skills 에 zip 을 올리고 PubMed 커넥터를 연결한다. 원본은 `/ys_data1/Skills/literature-survey-chat`(그쪽 `tools/release.sh` 가 만든 zip 을 복사한다, [[decisions/0014]]) |
+| literature-survey-chat | [dist/literature-survey-chat-for-claude.zip](dist/literature-survey-chat-for-claude.zip) | claude.ai 채팅에서 PubMed 커넥터로 하는 문헌조사: 관계 조사 · 방법 리뷰, 연관성 순 상위 N 편(기본 40), 근거 문장의 독립 검증, 인터랙티브 보고서. claude.ai → 설정 → Skills 에 zip 을 올리고 PubMed 커넥터를 연결한다. 원본은 `/ys_data1/Skills/literature-survey-chat`(그쪽 `tools/release.sh` 가 만든 zip 을 복사한다, [[decisions/0014]]) |
 
 ## 설치
 
@@ -31,11 +31,11 @@ claude plugin marketplace update omics-skills && claude plugin update omics-skil
 cloud 세션은 개인 플러그인과 `~/.claude/skills` 를 불러오지 않는다. 두 가지 중 하나:
 
 1. **claude.ai 계정에 스킬 업로드** (권장) — cloud 세션과 로컬 터미널(`~/.claude/skills/synced/`) 양쪽에 동기화된다.
-   배포용 zip 은 저장소 루트의 [interactive-report.zip](interactive-report.zip) 이다 (GitHub 에서 바로 받는다).
+   배포용 zip 은 [dist/interactive-report.zip](dist/interactive-report.zip) 이다 (GitHub 에서 바로 받는다. 배포용 zip 은 모두 `dist/` 에 있다).
    claude.ai → 설정 → Capabilities(기능) → Skills 에서 zip 업로드 후 켜기.
    스킬을 고쳤으면 zip 을 다시 만들어 함께 커밋한다 (낡으면 `tests/test_build_report.py` 가 걸린다):
    ```bash
-   rm -f interactive-report.zip && (cd plugins/omics-skills/skills && zip -rX ../../../interactive-report.zip interactive-report -x '*/__pycache__/*')
+   rm -f dist/interactive-report.zip && (cd plugins/omics-skills/skills && zip -rX ../../../dist/interactive-report.zip interactive-report -x '*/__pycache__/*')
    ```
    업로드 시 frontmatter 는 `name`, `description` (그 밖에 license, compatibility, metadata, allowed-tools) 만 허용된다.
 2. 작업할 프로젝트 저장소의 `.claude/skills/` 에 스킬 폴더를 복사해 커밋.
@@ -49,6 +49,7 @@ claude.ai 업로드와 로컬 플러그인을 둘 다 켜면 로컬에 같은 �
 .claude-plugin/marketplace.json
 plugins/omics-skills/.claude-plugin/plugin.json      # version 생략: 커밋마다 새 버전으로 인식
 plugins/omics-skills/skills/<스킬>/SKILL.md (+ scripts/ assets/ references/ examples/)
+dist/                                               # 배포용 zip (claude.ai 업로드용) 만 추적한다
 tests/                                              # 스킬 번들에 들어가지 않는 개발용 검사
 docs/decisions/  docs/contexts/                     # 결정·맥락 기록
 ```

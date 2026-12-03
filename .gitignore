@@ -1,6 +1,8 @@
 # local-only: PC inventory has machine paths and security findings
 inventory/
-dist/
+# dist/ keeps only the distribution zips (decision 0015)
+dist/*
+!dist/*.zip
 __pycache__/
 *.pyc
 .DS_Store
